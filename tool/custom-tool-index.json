@@ -1,0 +1,22 @@
+{
+    "instruments": [
+        {
+            "model": "420906",
+            "names": [
+                "LND_FORCEN"
+            ],
+            "description": "Large Needle Driver 420006 (non-geared) with ForceN shaft sensor",
+            "generation": "S",
+            "file": "tool/LND_FORCEN_420906.json"
+        },
+        {
+            "model": "420949",
+            "names": [
+                "CF_HEX10"
+            ],
+            "description": "Geared Cadiere Forceps with HEX10 force sensor",
+            "generation": "S",
+            "file": "tool/CF_HEX10_420949.json"
+        }
+    ]
+}
