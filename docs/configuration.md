@@ -30,14 +30,15 @@ configuration to the path for the installed instrument.
 | Instrument | Fixed selection | `arm_file` path | Insertion range |
 | --- | --- | --- | --- |
 | Non-geared Large Needle Driver with ForceN | `LND_FORCEN:420906` | `../arm/PSM-420906-ForceN.json` | 50–240 mm |
-| Geared Cadiere Forceps with HEX10 | `CF_HEX10:420949` | `../arm/PSM-420949-HEX10.json` | 140–290 mm |
+| Geared Cadiere Forceps with HEX10 | `CF_HEX10:420949` | `../arm/PSM-420949-HEX10.json` | 120–290 mm |
+| Geared Long Tip Forceps 420048 with HEX10 | `LTF_HEX10:420948` | `../arm/PSM-420948-HEX10.json` | 120–290 mm |
 
-The HEX10 definition uses the dVRK Cadiere Forceps 420049 parameters with the
-geared Large Needle Driver 420006 roll coupling coefficient of `1.5333` and
-the ForceN Large Needle Driver's ±70° wrist pitch and yaw engagement targets.
-The cannula depth threshold for engagement is 50 mm for ForceN and 140 mm
-for HEX10.
+The HEX10 definitions use the geared Large Needle Driver 420006 roll coupling
+coefficient of `1.5333`. Cadiere Forceps 420049 uses the ForceN Large Needle
+Driver's ±70° wrist pitch and yaw engagement targets. Long Tip Forceps 420048
+uses the stock dVRK Long Tip Forceps targets of ±10°. The cannula depth threshold
+for engagement is 50 mm for ForceN and 120 mm for HEX10.
 
-Both arm files use the PSM1 and PSM2 SUJ mounting pitch of `-0.78540` radians.
+The arm files use the PSM1 and PSM2 SUJ mounting pitch of `-0.78540` radians.
 For PSM3, use `-0.26180` radians. Run from the repository root so dVRK can
 resolve the instrument files listed in the [custom index](../tool/custom-tool-index.json).

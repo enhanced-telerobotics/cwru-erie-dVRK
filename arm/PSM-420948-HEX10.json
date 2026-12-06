@@ -1,0 +1,11 @@
+{
+    "$id": "dvrk-psm.schema.json",
+    "$version": "1",
+    "kinematic": "../tool/HEX10-Si-kinematic.json",
+    "generation": "Si",
+    "tool_detection": "FIXED",
+    "tool": "LTF_HEX10:420948",
+    "custom_tool_index": "../tool/custom-tool-index.json",
+    "cannula_depth": 0.120,
+    "mounting_pitch": -0.78540
+}

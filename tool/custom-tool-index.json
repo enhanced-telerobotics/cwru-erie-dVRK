@@ -17,6 +17,15 @@
             "description": "Geared Cadiere Forceps with HEX10 force sensor",
             "generation": "S",
             "file": "tool/CF_HEX10_420949.json"
+        },
+        {
+            "model": "420948",
+            "names": [
+                "LTF_HEX10"
+            ],
+            "description": "Geared Long Tip Forceps 420048 with HEX10 force sensor",
+            "generation": "S",
+            "file": "tool/LTF_HEX10_420948.json"
         }
     ]
 }
