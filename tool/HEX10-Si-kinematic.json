@@ -33,7 +33,7 @@
                 "type": "prismatic",
                 "mode": "active",
                 "offset": -0.4826, // based on Classic -0.4318 + offset estimated from instrument shaft lenght difference
-                "qmin": 0.140, // 140 mm
+                "qmin": 0.120, // 120 mm
                 "qmax": 0.29,  // 290 mm
                 "ftmax": 40.9063, // maxA / Nm_to_A from sawRobotIO
                 "mass": 0.1, // about 100 grams

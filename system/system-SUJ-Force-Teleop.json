@@ -50,7 +50,7 @@
             "name": "PSM2",
             "type": "PSM",
             "serial": "360087",
-            "arm_file": "../arm/PSM-420949-HEX10.json",
+            "arm_file": "../arm/PSM-420948-HEX10.json",
             "IO_file": "../io/sawRobotIO1394-PSM2-360087.json",
             "IO": "IO1",
             "base_frame": {
