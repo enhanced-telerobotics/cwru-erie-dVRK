@@ -4,7 +4,7 @@
 
 ## HRSV stereo video
 
-Start the USB capture source, stereo alignment, and separate HRSV eye windows with:
+Start the USB capture source, GPU stereo rectification, and separate HRSV eye windows with:
 
 ```bash
 ros2 launch launch/stereo_video_pipeline_hrsv.launch.py
@@ -45,9 +45,11 @@ The dedicated output screen gets a black background to clear stale frames
 when the viewer exits.
 
 The default configuration directory is this repository's `sdi/`, resolved from
-the launch file location. The source starts immediately, alignment after two
-seconds, and display after four seconds. This launch starts video processes;
-run the full dVRK system separately for robot operation and HUD status.
+the launch file location. The source starts immediately and sends side-by-side
+video to the rectifier, which starts after two seconds. The HRSV display reads
+the rectified stream and starts after four seconds. The rectifier defaults to
+EGL and OpenGL ES. Run the full dVRK system separately for robot operation and
+HUD status.
 
 | Argument | Default | Purpose |
 |---|---|---|
@@ -57,7 +59,7 @@ run the full dVRK system separately for robot operation and HUD status.
 | `config_parent` | Empty | Parent directory for `system`; required when `system` is set |
 | `device` | `HD` | Select SD or HD USB capture configurations |
 | `source_config` | Empty (selected by `device`) | Capture configuration; relative to the base directory, or an absolute path |
-| `alignment_config` | Empty (selected by `device`) | Camera alignment configuration; relative to the base directory, or an absolute path |
+| `rectify_config` | Empty (selected by `device`) | Stereo rectification configuration; relative to the base directory, or an absolute path |
 | `display_config` | Empty (selected by `device`) | HRSV rendering configuration; relative to the base directory, or an absolute path |
 
 Here, `system` means a video configuration directory, not a robot system JSON.
@@ -87,9 +89,9 @@ ros2 launch launch/stereo_video_pipeline_hrsv.launch.py --show-args
 ```
 
 The default is `device:=HD`. For SD, use `device:=SD`, which selects `stereo_source_sd.json`,
-`stereo_alignment_sd.json`, and `stereo_display_hrsv_sd.json`. SD uses left
-`/dev/video4` and right `/dev/video5` at 640x480, 29.97 Hz. SD alignment offsets
-and display offset start at zero, with a full-frame crop; calibrate later.
+`stereo_rectify_sd.json`, and `stereo_display_hrsv_sd.json`. SD uses left
+`/dev/video4` and right `/dev/video5` at 640x480, 29.97 Hz. Its rectifier reads
+`sd_left.yaml` and `sd_right.yaml` from `/home/erie_lab/.ros/camera_info/`.
 The SD display scales to the HRSV's 1024x768 per eye.
 
 For HD USB capture (the default), use:
@@ -100,8 +102,11 @@ ros2 launch launch/stereo_video_pipeline_hrsv.launch.py device:=HD
 
 HD uses left `/dev/video2` and right `/dev/video0`, matching
 `dvrk_magewell/launch/publish_stereo.launch.py`. It selects
-`stereo_source_hd.json`, `stereo_alignment_hd.json`, and
-`stereo_display_hrsv_hd.json`. HD calibration values are inherited from the migrated
-configs. Explicit configuration arguments override the selected device defaults.
+`stereo_source_hd.json`, `stereo_rectify_hd.json`, and
+`stereo_display_hrsv_hd.json`. The HD rectifier follows the `stereo_source_left.yaml`
+and `stereo_source_right.yaml` symlinks in `/home/erie_lab/.ros/camera_info/` at
+startup. After recalibrating, point both symlinks to the new matched pair and
+restart the launch. The calibration dimensions must match the capture size per eye.
+Explicit configuration arguments override the selected device defaults.
 USB capture pipelines request raw video; hardware format negotiation and device
 numbering still need to be checked on the Classic computer.

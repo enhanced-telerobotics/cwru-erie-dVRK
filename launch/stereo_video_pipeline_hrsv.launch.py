@@ -1,5 +1,6 @@
 """Start the HRSV video pipeline using this repository's USB capture configs."""
 
+import json
 import os
 
 from launch import LaunchDescription
@@ -10,8 +11,8 @@ from launch_ros.actions import Node
 
 
 DEVICE_CONFIGS = {
-    "SD": ("stereo_source_sd.json", "stereo_alignment_sd.json", "stereo_display_hrsv_sd.json"),
-    "HD": ("stereo_source_hd.json", "stereo_alignment_hd.json", "stereo_display_hrsv_hd.json"),
+    "SD": ("stereo_source_sd.json", "stereo_rectify_sd.json", "stereo_display_hrsv_sd.json"),
+    "HD": ("stereo_source_hd.json", "stereo_rectify_hd.json", "stereo_display_hrsv_hd.json"),
 }
 DEFAULT_CONFIG_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), os.pardir, "sdi")
@@ -28,7 +29,7 @@ def resolve_config_path(base_dir, value, default_name):
 
 def launch_setup(context, *args, **kwargs):
     device = LaunchConfiguration("device").perform(context).strip()
-    source_default, alignment_default, display_default = DEVICE_CONFIGS[device]
+    source_default, rectify_default, display_default = DEVICE_CONFIGS[device]
     system = LaunchConfiguration("system").perform(context).strip()
     config_parent = LaunchConfiguration("config_parent").perform(context).strip()
     config_dir = LaunchConfiguration("config_dir").perform(context).strip()
@@ -48,10 +49,10 @@ def launch_setup(context, *args, **kwargs):
         LaunchConfiguration("source_config").perform(context),
         source_default,
     )
-    alignment_config_path = resolve_config_path(
+    rectify_config_path = resolve_config_path(
         base_dir,
-        LaunchConfiguration("alignment_config").perform(context),
-        alignment_default,
+        LaunchConfiguration("rectify_config").perform(context),
+        rectify_default,
     )
     display_config_path = resolve_config_path(
         base_dir,
@@ -61,26 +62,34 @@ def launch_setup(context, *args, **kwargs):
 
     missing = [
         path
-        for path in (source_config_path, alignment_config_path, display_config_path)
+        for path in (source_config_path, rectify_config_path, display_config_path)
         if not os.path.exists(path)
     ]
     if missing:
         raise RuntimeError("Missing configuration file(s): " + ", ".join(missing))
+
+    with open(source_config_path, encoding="utf-8") as config:
+        source_socket = json.load(config).get("gst_output", "@dvrk:stereo_source:stereo")
 
     source_node = Node(
         package="dvrk_data",
         executable="stereo_source",
         name="stereo_source",
         output="screen",
-        arguments=["-c", source_config_path],
+        arguments=["-c", source_config_path, "--stereo-output"],
     )
 
-    alignment_node = Node(
+    rectify_node = Node(
         package="dvrk_data",
-        executable="stereo_alignment",
-        name="stereo_alignment",
+        executable="stereo_rectify",
+        name="stereo_rectify",
         output="screen",
-        arguments=["-c", alignment_config_path],
+        # Match the rectifier's GLSL ES shader to GStreamer's vertex shader.
+        additional_env={
+            "GST_GL_PLATFORM": os.environ.get("GST_GL_PLATFORM", "egl"),
+            "GST_GL_API": os.environ.get("GST_GL_API", "gles2"),
+        },
+        arguments=["-c", rectify_config_path, "-i", source_socket],
     )
 
     display_node = Node(
@@ -105,7 +114,7 @@ def launch_setup(context, *args, **kwargs):
 
     return [
         source_node,
-        TimerAction(period=2.0, actions=[alignment_node]),
+        TimerAction(period=2.0, actions=[rectify_node]),
         TimerAction(period=4.0, actions=[display_node]),
         # gscam_socket checks for an active source socket before launching.
         TimerAction(
@@ -156,9 +165,9 @@ def generate_launch_description():
             description="dvrk_data stereo_source config filename or absolute path; empty selects the device default.",
         ),
         DeclareLaunchArgument(
-            "alignment_config",
+            "rectify_config",
             default_value="",
-            description="dvrk_data stereo_alignment config filename or absolute path; empty selects the device default.",
+            description="dvrk_data stereo_rectify config filename or absolute path; empty selects the device default.",
         ),
         DeclareLaunchArgument(
             "display_config",
