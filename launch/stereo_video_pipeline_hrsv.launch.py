@@ -14,6 +14,7 @@ DEVICE_CONFIGS = {
     "SD": ("stereo_source_sd.json", "stereo_rectify_sd.json", "stereo_display_hrsv_sd.json"),
     "HD": ("stereo_source_hd.json", "stereo_rectify_hd.json", "stereo_display_hrsv_hd.json"),
 }
+DEFAULT_SOURCE_SOCKET = "@dvrk:stereo_source:stereo"
 DEFAULT_CONFIG_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), os.pardir, "sdi")
 )
@@ -69,7 +70,18 @@ def launch_setup(context, *args, **kwargs):
         raise RuntimeError("Missing configuration file(s): " + ", ".join(missing))
 
     with open(source_config_path, encoding="utf-8") as config:
-        source_socket = json.load(config).get("gst_output", "@dvrk:stereo_source:stereo")
+        source_socket = json.load(config).get("gst_output", DEFAULT_SOURCE_SOCKET)
+    with open(rectify_config_path, encoding="utf-8") as config:
+        rectify_input = json.load(config).get("gst_input") or source_socket
+
+    if rectify_input.startswith("@dvrk:"):
+        rectify_input = source_socket
+    else:
+        rectify_input = rectify_input.replace(
+            f"unixfdsrc socket-path={DEFAULT_SOURCE_SOCKET.removeprefix('@')} ",
+            f"unixfdsrc socket-path={source_socket.removeprefix('@')} ",
+            1,
+        )
 
     source_node = Node(
         package="dvrk_data",
@@ -89,7 +101,7 @@ def launch_setup(context, *args, **kwargs):
             "GST_GL_PLATFORM": os.environ.get("GST_GL_PLATFORM", "egl"),
             "GST_GL_API": os.environ.get("GST_GL_API", "gles2"),
         },
-        arguments=["-c", rectify_config_path, "-i", source_socket],
+        arguments=["-c", rectify_config_path, "-i", rectify_input],
     )
 
     display_node = Node(

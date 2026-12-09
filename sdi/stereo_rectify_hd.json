@@ -5,7 +5,7 @@
     "left": "/home/erie_lab/.ros/camera_info/stereo_source_left.yaml",
     "right": "/home/erie_lab/.ros/camera_info/stereo_source_right.yaml"
   },
-  "gst_input": "@dvrk:stereo_source:stereo",
+  "gst_input": "unixfdsrc socket-path=dvrk:stereo_source:stereo socket-type=abstract do-timestamp=true ! videorate drop-only=true max-rate=30 ! video/x-raw,framerate=30000/1001",
   "gst_output": "@dvrk:stereo_rectify:stereo",
   "camera": {
     "size": "auto"

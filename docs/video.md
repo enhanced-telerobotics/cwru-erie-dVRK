@@ -103,7 +103,9 @@ ros2 launch launch/stereo_video_pipeline_hrsv.launch.py device:=HD
 HD uses left `/dev/video2` and right `/dev/video0`, matching
 `dvrk_magewell/launch/publish_stereo.launch.py`. It selects
 `stereo_source_hd.json`, `stereo_rectify_hd.json`, and
-`stereo_display_hrsv_hd.json`. The HD rectifier follows the `stereo_source_left.yaml`
+`stereo_display_hrsv_hd.json`. The rectifier input drops paired 1920x1080 frames
+to 29.97 Hz per eye before GPU rectification, which also sets the HRSV video rate.
+The HD rectifier follows the `stereo_source_left.yaml`
 and `stereo_source_right.yaml` symlinks in `/home/erie_lab/.ros/camera_info/` at
 startup. After recalibrating, point both symlinks to the new matched pair and
 restart the launch. The calibration dimensions must match the capture size per eye.
