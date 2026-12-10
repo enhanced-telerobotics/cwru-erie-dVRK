@@ -4,5 +4,5 @@
     "kinematic": "kinematic/ECM.json",
     "generation": "Classic",
     "mounting_pitch": -0.785398,
-    "endoscope": "Classic_HD_STRAIGHT"
+    "endoscope": "Classic_HD_DOWN"
 }
