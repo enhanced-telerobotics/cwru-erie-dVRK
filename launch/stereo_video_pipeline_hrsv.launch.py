@@ -141,7 +141,7 @@ def launch_setup(context, *args, **kwargs):
         executable="stereo_source",
         name="stereo_source",
         output="screen",
-        arguments=["-c", source_config_path, "--stereo-output"],
+        arguments=["-c", source_config_path],
     )
 
     rectify_node = Node(

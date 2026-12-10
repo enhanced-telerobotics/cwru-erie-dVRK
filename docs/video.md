@@ -5,7 +5,7 @@ after sourcing your ROS 2 and dVRK workspace.
 
 ## HRSV stereo video
 
-Start the SDI source, GPU stereo rectification, and separate HRSV eye windows with:
+Start the SDI source, stereo rectification, and separate HRSV eye windows with:
 
 ```bash
 ros2 launch launch/stereo_video_pipeline_hrsv.launch.py
@@ -42,10 +42,24 @@ The default configuration directory is this repository's `sdi/`, resolved from
 the launch file location. The source starts immediately. The rectifier starts
 when the side-by-side source socket is available, and the HRSV display starts
 when its rectified input socket is available. The rectifier uses
-`stereo_rectify_hd.json` and follows `~/.ros/camera_info/stereo_source_left.yaml` and
-`~/.ros/camera_info/stereo_source_right.yaml` at startup. Update both symlinks to a matched
-calibration pair and restart this launch after recalibrating. This launch starts video processes;
-run the full dVRK system separately for robot operation and HUD status.
+`stereo_rectify_hd.json` and reads the combined upstream calibration at
+`~/.ros/camera_info/stereo_source_calibration.yaml`.
+
+After running `save2yaml(stereoParams, runDir)` in `dvrk_endo_calib`, point all
+three symlinks to files from the same calibration run.
+
+```bash
+capture_dir=/path/to/calibration/run
+test -f "$capture_dir/left.yaml" &&
+  test -f "$capture_dir/right.yaml" &&
+  test -f "$capture_dir/stereo_calibration.yaml" &&
+  ln -sfn "$capture_dir/left.yaml" ~/.ros/camera_info/stereo_source_left.yaml &&
+  ln -sfn "$capture_dir/right.yaml" ~/.ros/camera_info/stereo_source_right.yaml &&
+  ln -sfn "$capture_dir/stereo_calibration.yaml" ~/.ros/camera_info/stereo_source_calibration.yaml
+```
+
+Restart the launch to load the new calibration. Run the full dVRK system
+separately for robot operation and HUD status.
 
 The default `1080i5994` SDI source deinterlaces both fields into 59.94
 progressive frames per second per eye. The HRSV display and ROS image publishers
